@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run vercel-build && mkdir -p public",
+  "buildCommand": "npm run vercel-build && mkdir -p public && echo \"ZENTRIX API is running\" > public/index.html",
   "outputDirectory": "public",
   "functions": {
     "api/index.js": {
