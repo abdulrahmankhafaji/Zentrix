@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="ctaG" x1="0" y1="0" x2="1200" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#052E24"/>
+      <stop offset="55%" stop-color="#064E3B"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <radialGradient id="ctaR" cx="0.85" cy="0.2" r="0.55">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#064E3B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="280" rx="20" fill="url(#ctaG)"/>
+  <rect width="1200" height="280" rx="20" fill="url(#ctaR)"/>
+  <path d="M-20 220C210 100 470 250 760 120C970 26 1110 70 1240 20V300H-20V220Z" fill="#10B981" fill-opacity="0.16"/>
+  <path d="M220 300C460 175 730 255 1020 110C1110 65 1170 80 1240 60V300H220Z" fill="#34D399" fill-opacity="0.12"/>
+</svg>

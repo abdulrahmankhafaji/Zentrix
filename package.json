@@ -1,0 +1,19 @@
+{
+  "name": "zentrix-crm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZENTRIX CRM — Multi-Tenant SaaS CRM Platform (Emerald Intelligence, EN/AR RTL)",
+  "scripts": {
+    "build:api": "npm --prefix apps/api run build",
+    "build:web": "NODE_OPTIONS=--max-old-space-size=1024 npm --prefix apps/web run build",
+    "build": "npm run build:api && npm run build:web",
+    "dev:api": "npm --prefix apps/api run start:dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "db:push": "npm --prefix apps/api run db:push",
+    "db:seed": "npm --prefix apps/api run db:seed",
+    "test:api": "npm --prefix apps/api run test:integration"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

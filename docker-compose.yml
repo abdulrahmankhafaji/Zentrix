@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: zentrix-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: zentrix_crm
+      POSTGRES_USER: zentrix
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zentrix_dev_change_me}
+    ports:
+      - "5432:5432"
+    volumes:
+      - zentrix_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zentrix -d zentrix_crm"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: zentrix-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - zentrix_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.api
+    container_name: zentrix-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      DATABASE_URL: postgresql://zentrix:${POSTGRES_PASSWORD:-zentrix_dev_change_me}@postgres:5432/zentrix_crm?schema=public
+      REDIS_URL: redis://redis:6379
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-to-64-random-hex-bytes}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "4000:4000"
+    volumes:
+      - zentrix_uploads:/app/apps/api/storage/uploads
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.web
+    container_name: zentrix-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: /api/v1
+      API_INTERNAL_URL: http://api:4000
+    ports:
+      - "3000:3000"
+
+volumes:
+  zentrix_pgdata:
+  zentrix_redis:
+  zentrix_uploads:

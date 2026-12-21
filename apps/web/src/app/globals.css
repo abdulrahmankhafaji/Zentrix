@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-main: #f8fafc;
+  --bg-secondary: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-sidebar: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --border-color: #e2e8f0;
+  --divider-color: #f1f5f9;
+  --primary-btn: #059669;
+  --primary-btn-hover: #047857;
+  --selected-bg: #ecfdf5;
+  --selected-text: #047857;
+  --font-active: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.dark {
+  --bg-main: #0b1220;
+  --bg-secondary: #111c2e;
+  --bg-card: #162337;
+  --bg-sidebar: #0f1b2d;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-color: #26364a;
+  --divider-color: #1e3045;
+  --primary-btn: #10b981;
+  --primary-btn-hover: #34d399;
+  --selected-bg: #123d32;
+  --selected-text: #6ee7b7;
+}
+
+html[dir='rtl'] {
+  --font-active: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: var(--font-active);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .zx-card {
+    @apply rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-card;
+  }
+  .zx-input {
+    @apply w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition;
+  }
+  .zx-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#047857] disabled:opacity-50 disabled:pointer-events-none transition dark:bg-[#10B981] dark:text-[#04241b] dark:hover:bg-[#34D399];
+  }
+  .zx-btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] disabled:opacity-50 transition;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars for kanban & sidebars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
