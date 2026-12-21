@@ -6,6 +6,7 @@ import { IsString, IsOptional, IsNumber, Min, Max, MaxLength, IsIn, IsDateString
 import { Response } from 'express';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditService } from '../activities/audit.service';
+import { Optional } from '@nestjs/common';
 import { NotificationsGateway } from '../notifications/notifications.gateway';
 import { CurrentAuth, AuthContext, RequirePermissions } from '../../common/decorators/auth.decorators';
 import { toCsv } from '../../common/utils/security.util';
@@ -63,9 +64,10 @@ export class PipelinesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
-    private readonly gateway: NotificationsGateway,
     private readonly refs: TenantRefsService,
     private readonly files: FilesService,
+    // Absent on serverless hosts, where a persistent socket cannot be held.
+    @Optional() private readonly gateway?: NotificationsGateway,
   ) {}
 
   async listPipelines(auth: AuthContext) {
@@ -189,7 +191,7 @@ export class PipelinesService {
       include: { stage: true, company: { select: { id: true, name: true } }, owner: { select: { id: true, firstName: true, lastName: true } } },
     });
     await this.audit.log({ organizationId: auth.organizationId, actorUserId: auth.userId, actorName: `${auth.firstName} ${auth.lastName}`, action: 'CREATED', entityType: 'Deal', entityId: deal.id, summary: `Created deal "${deal.name}" (${round2(deal.value).toLocaleString()})` });
-    this.gateway.emitToOrg(auth.organizationId, 'deal:updated', { id: deal.id, stageId: deal.stageId });
+    this.gateway?.emitToOrg(auth.organizationId, 'deal:updated', { id: deal.id, stageId: deal.stageId });
     return deal;
   }
 
@@ -212,7 +214,7 @@ export class PipelinesService {
       include: { stage: true, company: { select: { id: true, name: true } }, owner: { select: { id: true, firstName: true, lastName: true } } },
     });
     await this.audit.log({ organizationId: auth.organizationId, actorUserId: auth.userId, actorName: `${auth.firstName} ${auth.lastName}`, action: 'UPDATED', entityType: 'Deal', entityId: id, summary: `Updated deal "${updated.name}"` });
-    this.gateway.emitToOrg(auth.organizationId, 'deal:updated', { id, stageId: updated.stageId });
+    this.gateway?.emitToOrg(auth.organizationId, 'deal:updated', { id, stageId: updated.stageId });
     return updated;
   }
 
@@ -240,7 +242,7 @@ export class PipelinesService {
       include: { stage: true, company: { select: { id: true, name: true } }, owner: { select: { id: true, firstName: true, lastName: true } } },
     });
     await this.audit.log({ organizationId: auth.organizationId, actorUserId: auth.userId, actorName: `${auth.firstName} ${auth.lastName}`, action: 'STAGE_CHANGED', entityType: 'Deal', entityId: id, summary: `Moved deal "${deal.name}" to ${targetStage.name}` });
-    this.gateway.emitToOrg(auth.organizationId, 'deal:updated', { id, stageId: targetStage.id });
+    this.gateway?.emitToOrg(auth.organizationId, 'deal:updated', { id, stageId: targetStage.id });
     return updated;
   }
 
@@ -257,7 +259,7 @@ export class PipelinesService {
       include: { stage: true },
     });
     await this.audit.log({ organizationId: auth.organizationId, actorUserId: auth.userId, actorName: `${auth.firstName} ${auth.lastName}`, action: 'STAGE_CHANGED', entityType: 'Deal', entityId: id, summary: `Marked deal "${deal.name}" as WON (${round2(deal.value).toLocaleString()})` });
-    this.gateway.emitToOrg(auth.organizationId, 'deal:updated', { id, stageId: updated.stageId });
+    this.gateway?.emitToOrg(auth.organizationId, 'deal:updated', { id, stageId: updated.stageId });
     return updated;
   }
 
@@ -274,7 +276,7 @@ export class PipelinesService {
       include: { stage: true },
     });
     await this.audit.log({ organizationId: auth.organizationId, actorUserId: auth.userId, actorName: `${auth.firstName} ${auth.lastName}`, action: 'STAGE_CHANGED', entityType: 'Deal', entityId: id, summary: `Marked deal "${deal.name}" as LOST${dto.reason ? `: ${dto.reason}` : ''}` });
-    this.gateway.emitToOrg(auth.organizationId, 'deal:updated', { id, stageId: updated.stageId });
+    this.gateway?.emitToOrg(auth.organizationId, 'deal:updated', { id, stageId: updated.stageId });
     return updated;
   }
 
@@ -302,7 +304,7 @@ export class PipelinesService {
     const removedFiles = await this.files.removeAllForDeal(auth.organizationId, id);
     await this.prisma.deal.delete({ where: { id } });
     await this.audit.log({ organizationId: auth.organizationId, actorUserId: auth.userId, actorName: `${auth.firstName} ${auth.lastName}`, action: 'DELETED', entityType: 'Deal', entityId: id, summary: `Deleted deal "${existing.name}" (${removedFiles} attachment(s) removed)` });
-    this.gateway.emitToOrg(auth.organizationId, 'deal:deleted', { id });
+    this.gateway?.emitToOrg(auth.organizationId, 'deal:deleted', { id });
     return { ok: true };
   }
 
